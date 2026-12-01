@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id)
 const dialog = $('modal')
+const treePanel = $('tree-panel')
+const fullscreenButton = $('fullscreen-button')
 const storageKey = 'yolka-chudes-' + year
 const firstDay = Date.parse(year + '-12-01T00:00:00+05:00')
 const dayLength = 86_400_000
@@ -121,6 +123,40 @@ function showBonuses() {
 
 $('daily-button').addEventListener('click', () => showTask(dayOfCalendar()))
 $('bonuses').addEventListener('click', showBonuses)
+function updateFullscreenButton() {
+  const expanded = document.fullscreenElement === treePanel || treePanel.classList.contains('tree-expanded')
+  $('fullscreen-label').textContent = expanded ? 'Выйти из режима' : 'На весь экран'
+  $('fullscreen-icon').textContent = expanded ? '×' : '⛶'
+}
+
+function expandTreeInPage(expand) {
+  treePanel.classList.toggle('tree-expanded', expand)
+  document.body.classList.toggle('tree-expanded-mode', expand)
+  updateFullscreenButton()
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  if (document.fullscreenElement === treePanel) {
+    await document.exitFullscreen()
+    return
+  }
+  if (treePanel.classList.contains('tree-expanded')) {
+    expandTreeInPage(false)
+    return
+  }
+  try {
+    await treePanel.requestFullscreen()
+  } catch {
+    expandTreeInPage(true)
+  }
+})
+document.addEventListener('fullscreenchange', updateFullscreenButton)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !dialog.open && treePanel.classList.contains('tree-expanded')) {
+    expandTreeInPage(false)
+    fullscreenButton.focus()
+  }
+})
 $('modal-action').addEventListener('click', () => {
   if (!openDay || openDay > dayOfCalendar()) return
   completed = readProgress() ?? completed

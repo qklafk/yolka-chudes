@@ -26,8 +26,11 @@
       <p class="intro-copy">Каждый день декабря на ёлке загорается новая игрушка.<br> Нажми на неё и узнай своё задание!</p>
     </section>
     <div class="calendar">
-      <section class="tree-panel" aria-label="Ёлка с заданиями">
-        <div class="tree-heading"><span aria-hidden="true">✧</span> Декабрьская ёлка</div>
+      <section class="tree-panel" id="tree-panel" aria-label="Ёлка с заданиями">
+        <div class="tree-controls">
+          <div class="tree-heading"><span aria-hidden="true">✧</span> Декабрьская ёлка</div>
+          <button class="fullscreen-button" id="fullscreen-button" type="button"><span id="fullscreen-icon" aria-hidden="true">⛶</span> <span id="fullscreen-label">На весь экран</span></button>
+        </div>
         <div class="stage">
           <canvas id="tree" width="640" height="576" aria-hidden="true"></canvas>
           <div id="ornaments"></div>
@@ -38,6 +41,15 @@
           <span><i class="legend-done">✓</i>Готово</span>
           <span><i class="legend-locked"></i>Скоро</span>
         </div>
+        <dialog id="modal" aria-labelledby="modal-title">
+          <form method="dialog" class="modal-close"><button type="submit" value="close" aria-label="Закрыть" autofocus>×</button></form>
+          <div class="modal-icon" id="modal-icon" aria-hidden="true"></div>
+          <p class="modal-label" id="modal-label"></p>
+          <h2 id="modal-title"></h2>
+          <p id="modal-copy"></p>
+          <ul class="bonus-list" id="bonus-list" hidden></ul>
+          <button class="modal-action" type="button" id="modal-action" hidden></button>
+        </dialog>
       </section>
       <aside class="sidebar" aria-label="Задание, прогресс и бонусы">
         <section class="daily" aria-labelledby="daily-title">
@@ -66,14 +78,5 @@
     </div>
     <footer><span aria-hidden="true">❄</span> Заглядывай за новым заданием каждый день!</footer>
   </main>
-  <dialog id="modal" aria-labelledby="modal-title">
-    <form method="dialog" class="modal-close"><button type="submit" value="close" aria-label="Закрыть" autofocus>×</button></form>
-    <div class="modal-icon" id="modal-icon" aria-hidden="true"></div>
-    <p class="modal-label" id="modal-label"></p>
-    <h2 id="modal-title"></h2>
-    <p id="modal-copy"></p>
-    <ul class="bonus-list" id="bonus-list" hidden></ul>
-    <button class="modal-action" type="button" id="modal-action" hidden></button>
-  </dialog>
 </body>
 </html>
