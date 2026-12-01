@@ -1,13 +1,31 @@
-// The tree and the interactive decorations share a 640 × 576 coordinate system.
-{
-  const canvas = document.getElementById('tree')
+// Keep the tree and its interactive decorations in the same coordinate system.
+function paintCalendarTree(canvas, ornaments) {
+  const stage = canvas.parentElement
+  const { width: stageWidth, height: stageHeight } = stage.getBoundingClientRect()
+  if (!stageWidth || !stageHeight) return
+
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
   const width = 640
   const height = 576
-  canvas.width = width * pixelRatio
-  canvas.height = height * pixelRatio
+  const panel = stage.parentElement
+  const expanded = document.fullscreenElement === panel || panel.classList.contains('tree-expanded')
+  const scale = Math.min(stageWidth / (expanded ? 568 : width), stageHeight / height)
+  const insetX = (stageWidth - width * scale) / 2
+  const insetY = (stageHeight - height * scale) / 2
+  const leftEdge = -insetX / scale
+  const rightEdge = width - leftEdge
+  const topEdge = -insetY / scale
+  const bottomEdge = height - topEdge
+
+  ornaments.style.setProperty('--scene-width', width * scale + 'px')
+  ornaments.style.setProperty('--scene-height', height * scale + 'px')
+  canvas.width = Math.round(stageWidth * pixelRatio)
+  canvas.height = Math.round(stageHeight * pixelRatio)
   const ctx = canvas.getContext('2d')
-  ctx.scale(pixelRatio, pixelRatio)
+  if (!ctx) return
+  ctx.scale(canvas.width / stageWidth, canvas.height / stageHeight)
+  ctx.translate(insetX, insetY)
+  ctx.scale(scale, scale)
   let seed = 164303
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -44,9 +62,9 @@
   sky.addColorStop(.55, '#153d32')
   sky.addColorStop(1, '#0b2a25')
   ctx.fillStyle = sky
-  ctx.fillRect(0, 0, width, height)
+  ctx.fillRect(leftEdge, topEdge, rightEdge - leftEdge, bottomEdge - topEdge)
 
-  for (let index = 0; index < 38; index++) {
+  for (let index = Math.floor(leftEdge / 18); index < Math.ceil(rightEdge / 18) + 2; index++) {
     const x = index * 18 + random() * 18 - 12
     const base = 517 + random() * 29
     const size = 38 + random() * 116
@@ -55,9 +73,10 @@
     ctx.fillStyle = index % 2 ? '#0d2f29b0' : '#1f4a3db0'
     ctx.fill()
   }
-  for (let index = 0; index < 310; index++) {
-    const x = random() * width
-    const y = random() * height
+  const flakes = Math.min(1400, Math.round(310 * (rightEdge - leftEdge) * (bottomEdge - topEdge) / (width * height)))
+  for (let index = 0; index < flakes; index++) {
+    const x = leftEdge + random() * (rightEdge - leftEdge)
+    const y = topEdge + random() * (bottomEdge - topEdge)
     dot(x, y, .35 + random() * 1.65, index % 6 === 0 ? '#f5e1afae' : '#dfe9c54a')
   }
   for (const [x, y, r] of [[152, 135, 8], [481, 99, 11], [541, 211, 7], [113, 270, 10], [525, 335, 6], [91, 371, 6], [223, 71, 5], [400, 47, 5], [578, 126, 5]]) {
@@ -65,12 +84,16 @@
   }
 
   ctx.beginPath()
-  ctx.moveTo(0, 532)
+  const snowLeft = Math.min(0, leftEdge)
+  const snowRight = Math.max(width, rightEdge)
+  ctx.moveTo(snowLeft, 516)
+  ctx.bezierCurveTo(snowLeft * .7, 505, snowLeft * .24, 540, 0, 532)
   ctx.bezierCurveTo(117, 502, 192, 510, 289, 524)
   ctx.bezierCurveTo(439, 542, 500, 485, 640, 513)
-  ctx.lineTo(640, 576)
-  ctx.lineTo(0, 576)
-  const snow = ctx.createLinearGradient(0, 500, 0, 576)
+  ctx.bezierCurveTo(width + (snowRight - width) * .35, 523, width + (snowRight - width) * .7, 494, snowRight, 513)
+  ctx.lineTo(snowRight, bottomEdge)
+  ctx.lineTo(snowLeft, bottomEdge)
+  const snow = ctx.createLinearGradient(0, 500, 0, Math.max(height, bottomEdge))
   snow.addColorStop(0, '#b8cdb5')
   snow.addColorStop(1, '#477261')
   ctx.fillStyle = snow
@@ -182,3 +205,9 @@
     ctx.stroke()
   }
 }
+
+const treeCanvas = document.getElementById('tree')
+const treeOrnaments = document.getElementById('ornaments')
+const redrawCalendarTree = () => paintCalendarTree(treeCanvas, treeOrnaments)
+new ResizeObserver(redrawCalendarTree).observe(treeCanvas.parentElement)
+redrawCalendarTree()
