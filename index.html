@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103a2d">
+  <meta name="description" content="Новогодний адвент-календарь для второго класса. Каждый день декабря открывай игрушку на ёлке и выполняй задание.">
+  <title>Ёлка чудес — адвент-календарь 2 класса</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='51'%3E🎄%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="tasks.js"></script>
+  <script defer src="tree.js"></script>
+  <script defer src="calendar.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">❋</span> Ёлка чудес</a>
+      <span class="class-label">Адвент-календарь · 2 класс</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <p class="season"><span aria-hidden="true">✦</span> 1–31 декабря 2026 <span aria-hidden="true">✦</span></p>
+      <h1 id="heading">Ёлка <em>чудес</em></h1>
+      <p class="intro-copy">Каждый день декабря на ёлке загорается новая игрушка.<br> Нажми на неё и узнай своё задание!</p>
+    </section>
+    <div class="calendar">
+      <section class="tree-panel" aria-label="Ёлка с заданиями">
+        <div class="tree-heading"><span aria-hidden="true">✧</span> Декабрьская ёлка</div>
+        <div class="stage">
+          <canvas id="tree" width="640" height="576" aria-hidden="true"></canvas>
+          <div id="ornaments"></div>
+        </div>
+        <div class="legend">
+          <span><i class="legend-today"></i>Сегодня</span>
+          <span><i class="legend-open"></i>Доступно</span>
+          <span><i class="legend-done">✓</i>Готово</span>
+          <span><i class="legend-locked"></i>Скоро</span>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="Задание, прогресс и бонусы">
+        <section class="daily" aria-labelledby="daily-title">
+          <div class="daily-art" aria-hidden="true">✳</div>
+          <p class="daily-label" id="daily-label">Задание дня</p>
+          <p class="daily-date" id="daily-date"></p>
+          <h2 id="daily-title"></h2>
+          <p id="daily-copy"></p>
+          <button class="daily-button" type="button" id="daily-button"><span id="daily-button-text">Открыть задание</span><span aria-hidden="true">✦</span></button>
+        </section>
+        <section class="progress-card" aria-labelledby="progress-title">
+          <div class="progress-head">
+            <span class="side-icon progress-icon" aria-hidden="true">✦</span>
+            <h2 id="progress-title">Мой прогресс</h2>
+            <span class="progress-count" id="progress-count" aria-live="polite">0 из 31</span>
+          </div>
+          <progress id="progress" max="31" value="0" aria-label="Выполненные задания"></progress>
+          <p id="progress-copy">Отмечай задания, чтобы собирать звёздочки.</p>
+        </section>
+        <button class="bonus-card" id="bonuses" type="button" aria-haspopup="dialog">
+          <span class="side-icon bonus-icon" aria-hidden="true">🎁</span>
+          <span class="bonus-text"><strong>Бонусы для класса</strong><span id="bonus-summary">Три сюрприза от учителя</span></span>
+          <span class="bonus-sparkle" aria-hidden="true">✦</span>
+        </button>
+      </aside>
+    </div>
+    <footer><span aria-hidden="true">❄</span> Заглядывай за новым заданием каждый день!</footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form method="dialog" class="modal-close"><button type="submit" value="close" aria-label="Закрыть" autofocus>×</button></form>
+    <div class="modal-icon" id="modal-icon" aria-hidden="true"></div>
+    <p class="modal-label" id="modal-label"></p>
+    <h2 id="modal-title"></h2>
+    <p id="modal-copy"></p>
+    <ul class="bonus-list" id="bonus-list" hidden></ul>
+    <button class="modal-action" type="button" id="modal-action" hidden></button>
+  </dialog>
+</body>
+</html>
